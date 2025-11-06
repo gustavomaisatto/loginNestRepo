@@ -4,28 +4,35 @@ import { UpdateUserDto } from './dto/update-user.dto';
 import { InjectRepository } from '@nestjs/typeorm'
 import { User } from './entities/user.entity';
 import { Repository } from 'typeorm';
+import * as bcrypt from 'bcrypt'
 @Injectable()
 export class UsersService {
 
   constructor(@InjectRepository(User) private userRepository: Repository<User>) {
   }
-  create(createUserDto: CreateUserDto) {
+  async create(createUserDto: CreateUserDto) {
+    const saltOrRound = 10
+    const hash = await bcrypt.hash(createUserDto.password, saltOrRound)
+    createUserDto.password = hash
     return this.userRepository.save(createUserDto)
   }
 
   findAll() {
-    return `This action returns all users`;
+    return this.userRepository.find();
   }
 
   findOne(id: number) {
-    return `This action returns a #${id} user`;
+    return this.userRepository.findOneBy({ id: id })
+  }
+  findByEmail(email: string) {
+    return this.userRepository.findOneBy({ email: email })
   }
 
   update(id: number, updateUserDto: UpdateUserDto) {
-    return `This action updates a #${id} user`;
+    return this.userRepository.update(id, updateUserDto);
   }
 
   remove(id: number) {
-    return `This action removes a #${id} user`;
+    return this.userRepository.delete({ id: id });
   }
 }
